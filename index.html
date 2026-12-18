@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batch Window: a request batching playground</title>
+  <meta name="description" content="Interactive playground for dynamic request batching in front of an AI model server.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="page-header">
+    <div class="wrap">
+      <h1>Batch Window</h1>
+      <p class="lead">
+        A playground for the request batcher that sits in front of an AI model server.
+        Requests are grouped into a batch, and the batch is sent when it is <b>full</b>
+        or when its oldest request has <b>waited too long</b>. Move the sliders and watch
+        waiting time and batch count change.
+      </p>
+      <p class="muted small">Inspired by problems in GPU inference serving (dynamic batching). All data is made up.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel controls" aria-label="Batcher settings">
+      <div class="control">
+        <label for="max-batch-size">Max batch size <output id="max-batch-size-value"></output></label>
+        <input id="max-batch-size" type="range" min="1" max="32" step="1">
+        <span class="muted small">Send as soon as this many requests are waiting.</span>
+      </div>
+      <div class="control">
+        <label for="max-wait">Max wait time <output id="max-wait-value"></output></label>
+        <input id="max-wait" type="range" min="0" max="200" step="5">
+        <span class="muted small">Send when the oldest request has waited this long.</span>
+      </div>
+      <div class="control control-actions">
+        <button id="save-run" type="button" class="primary">Save this setting</button>
+        <button id="clear-runs" type="button">Clear saved</button>
+        <span class="muted small">GPU cost (made up): 20 ms per batch + 2 ms per request.</span>
+      </div>
+    </section>
+
+    <section id="stats" class="stats" aria-label="Summary for current settings"></section>
+
+    <section class="panel">
+      <h2>Timeline</h2>
+      <p class="muted small">
+        <span id="request-count"></span> requests from three fake apps. Each dot is a request,
+        colored by its batch. <b>Waiting</b> shows how long each batch stayed open;
+        <b>GPU</b> shows when it ran. Hover for details, scroll sideways for more.
+      </p>
+      <div class="timeline">
+        <div id="timeline-labels" class="timeline-labels"></div>
+        <div class="timeline-scroll">
+          <div id="timeline-track" class="timeline-track"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="panel">
+        <h2>Batches</h2>
+        <p class="muted small">Each request shows how long it waited before the GPU started on it.</p>
+        <ol id="batch-list" class="batch-list"></ol>
+      </section>
+
+      <section class="panel">
+        <h2>Compare settings</h2>
+        <p class="muted small">Saved settings. Click a column to sort; the highlighted row matches the sliders.</p>
+        <div class="table-scroll">
+          <table id="compare-table" class="compare-table"></table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <div class="wrap">
+      Built by Shams Sikder with Claude Code ·
+      <a href="https://github.com/ssikder2/inference-batch-window">Source on GitHub</a>
+    </div>
+  </footer>
+
+  <!-- Plain scripts (not ES modules) so the page also works when opened from disk. Order matters. -->
+  <script src="js/data.js"></script>
+  <script src="js/batcher.js"></script>
+  <script src="js/metrics.js"></script>
+  <script src="js/timeline.js"></script>
+  <script src="js/batchList.js"></script>
+  <script src="js/compareTable.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
